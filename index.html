@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loading...</title>
+
+  <!-- Modern Template & Content Loader -->
+  <script>
+    try {
+      const scRaw = localStorage.getItem('ABHC_siteContent');
+      if (scRaw) {
+        const parsed = JSON.parse(scRaw);
+        const data = parsed.data || parsed;
+        if (Array.isArray(data)) {
+          const bizItem = data.find(i => i.key === 'business_name');
+          if (bizItem && bizItem.value) {
+            document.title = bizItem.value;
+          }
+        }
+      }
+    } catch (e) { }
+  </script>
+  <meta name="description" content="Resort Web Booking.">
+  <!-- Clean, modern typography: Outfit for headings, Inter for body -->
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bebas+Neue&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=Josefin+Sans:wght@300;400;500;600&family=Karla:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500;600&family=Nunito:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;800&family=Playfair+Display:ital,wght@0,400;0,600;0,900;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Poppins:wght@300;400;500;600&family=Prata&family=Quicksand:wght@300;400;500;600&family=Raleway:wght@300;400;500;600&family=Rubik:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600&family=Syne:wght@400;500;600;700&family=Work+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/guest.css">
+  <link rel="stylesheet" href="/css/templates.css">
+  
+  <!-- Security: DOMPurify for XSS Protection -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="loader-content">
+      <div class="loader-logo" id="preloaderLogo">Loading...</div>
+      <div class="loader-wave"></div>
+    </div>
+  </div>
+
+  <div id="scroll-progress"></div>
+
+  <!-- NAV -->
+  <nav class="modern-nav" id="mainNav">
+    <a class="nav-logo" href="#" id="navbarLogo" data-sc="nav_brand">Your <span>Resort</span></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#rooms" data-sc="header_nav_1">Rooms</a></li>
+      <li><a href="#activities" data-sc="header_nav_2">Activities</a></li>
+      <li><a href="#dining" data-sc="header_nav_3">Places</a></li>
+      <li><a href="#guestFeed" data-sc="header_nav_4">Stories</a></li>
+      <li><a href="#location" data-sc="header_nav_5">Location</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#booking" class="btn-primary magnetic">Reserve Now</a>
+      <button class="mobile-nav-toggle" id="mobileNavToggle" onclick="toggleMobileMenu()">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO (Light Theme) -->
+  <header class="hero" data-sc-bg="hero_bg_img">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-badge" data-sc="hero_badge">✦ Beachfront Paradise ✦</span>
+      <h1 data-sc="hero_title">Your<br><em>Resort</em></h1>
+      <p class="hero-sub" data-sc="hero_subtitle">Where the ocean meets endless sunsets. Crafted for those who seek stillness, warmth, and the rhythm of the tides.</p>
+    </div>
+  </header>
+
+  <!-- BOOKING ENGINE (Standalone Section) -->
+  <section class="booking-section" id="booking">
+    <div class="container">
+      <div class="booking-card">
+        <div style="text-align:center; padding: 2rem 2rem 1rem;">
+          <span class="section-label" data-sc="booking_label">Calendar</span>
+          <h2 class="section-title" data-sc="booking_title" style="font-size: 2rem; margin-bottom: 0.5rem;">Check <em>Availability</em></h2>
+          <p class="section-sub" data-sc="booking_subtitle">Pick your dates to see available rooms.</p>
+        </div>
+        <div class="booking-tabs">
+          <div class="booking-tab active" id="tabBtn-calendar" onclick="switchTab('calendar')">📅 Pick Dates</div>
+          <div class="booking-tab" id="tabBtn-room" onclick="switchTab('room')">🏠 Choose Room</div>
+          <div class="booking-tab" id="tabBtn-confirm" onclick="switchTab('confirm')">✅ Confirm</div>
+        </div>
+        <div class="booking-tab-pane active" id="tab-calendar">
+          <div class="cal-wrap" id="calendarArea">
+            <div id="cal1"></div>
+            <div id="cal2" class="desktop-only"></div>
+          </div>
+          <div id="booking-summary-area"></div>
+          <button class="btn-reserve" id="btnToRoom" onclick="switchTab('room')" style="display:none;">Choose Your Room →</button>
+        </div>
+        <div class="booking-tab-pane" id="tab-room">
+          <div id="dateRangeBanner"></div>
+          <div id="roomSelector"></div>
+          <button class="btn-reserve" id="btnToConfirm" onclick="switchTab('confirm')" style="display:none;">Review & Confirm →</button>
+        </div>
+        <div class="booking-tab-pane" id="tab-confirm">
+          <div style="display:flex; flex-direction:column; gap:1.5rem; max-width: 800px; margin:0 auto;">
+            <div id="bookingTimeline" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; padding: 1rem; background: var(--sand); border-radius: 12px; font-size:0.85rem; color:#6B7280; font-weight:500;">
+              <span style="color:#1A6B5A; font-weight:600;">1. Details</span> →
+              <span>2. Payment</span> →
+              <span>3. Confirmed</span>
+            </div>
+            
+            <div style="display:flex; flex-wrap:wrap; gap:2rem;">
+              <div style="flex: 1 1 300px; display:flex; flex-direction:column; gap:1rem;">
+                <h3 style="font-size:1.1rem; font-family:var(--font-serif); margin-bottom:0.5rem;">Guest Information</h3>
+                <div class="form-row">
+                  <div class="floating-group"><input type="text" id="guestFname" placeholder=" " required><label>First Name*</label></div>
+                  <div class="floating-group"><input type="text" id="guestLname" placeholder=" " required><label>Last Name*</label></div>
+                </div>
+                <div class="floating-group"><input type="email" id="guestEmail" placeholder=" " required><label>Email Address*</label></div>
+                <div class="floating-group"><input type="tel" id="guestPhone" placeholder=" " required><label>Phone Number*</label></div>
+                <div class="floating-group"><textarea id="guestReq" rows="2" placeholder=" "></textarea><label>Special Requests (Optional)</label></div>
+              </div>
+
+              <div style="flex: 1 1 300px;">
+                <div id="confirmSummary" style="background:var(--bg-light); border: 1px solid var(--sand-mid); border-radius:16px; padding:1.5rem; position:sticky; top:100px;"></div>
+                
+                <div style="margin-top:1.5rem; font-size:0.8rem; color:var(--text-muted); text-align:center;">
+                  <div style="margin-bottom:0.5rem; display:flex; align-items:center; justify-content:center; gap:0.5rem; color:var(--text-dark); font-weight:500;">
+                    🔒 Secure Payment powered by Xendit
+                  </div>
+                  <p>Flexible Cancellation: Free up to 7 days before check-in.</p>
+                </div>
+                
+                <button class="btn-reserve magnetic" onclick="submitReservation()" style="width:100%; margin-top:1rem; font-size:1.1rem; padding:1rem;">💳 Proceed to Secure Payment</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOMS -->
+  <section class="rooms-section" id="rooms">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label" data-sc="rooms_label">Accommodation</span>
+        <h2 class="section-title" data-sc="rooms_title">Your Home by the <em>Ocean</em></h2>
+        <p class="section-sub" data-sc="rooms_subtitle">Luxury spaces designed for relaxation.</p>
+      </div>
+      <div class="rooms-grid" id="roomsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ACTIVITIES -->
+  <section class="activities-section" id="activities">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label" data-sc="activities_label">Things To Do</span>
+        <h2 class="section-title" data-sc="activities_title">Adventures for <em>Every Soul</em></h2>
+        <p class="section-sub" data-sc="activities_subtitle">Explore thrilling water sports and serene yoga.</p>
+      </div>
+      <div class="activities-grid" id="activitiesGrid"></div>
+    </div>
+  </section>
+
+  <!-- DINING -->
+  <section class="dining-section" id="dining">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label" data-sc="dining_label">Dining</span>
+        <h2 class="section-title" data-sc="dining_title">Flavors of the <em>Sea</em></h2>
+        <p class="section-sub" data-sc="dining_subtitle">Fresh catch and ocean breezes.</p>
+      </div>
+      <div class="dining-grid" id="diningGrid"></div>
+    </div>
+  </section>
+
+  <!-- CUSTOM SECTIONS (rendered dynamically) -->
+  <div id="customSectionsContainer"></div>
+
+  <!-- REVIEWS -->
+  <section class="reviews-section">
+    <div class="section-header">
+      <span class="section-label">Guest Stories</span>
+      <h2 class="section-title">Words from Our <em>Travelers</em></h2>
+    </div>
+    <div class="reviews-track-wrap">
+      <div class="reviews-track" id="reviewsTrack"></div>
+    </div>
+  </section>
+
+  <!-- GUEST FEED -->
+  <section class="reviews-section" id="guestFeed" style="background:var(--brand-surface, var(--sand));">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-label">Guest Memories</span>
+        <h2 class="section-title">Share Your <em>Moments</em></h2>
+        <p class="section-sub" style="margin:0 auto;text-align:center;">Tag us in your best resort photos to be featured on our live feed.</p>
+      </div>
+
+      <div style="text-align:center; margin-bottom: 2rem;">
+        <button class="btn-reserve magnetic" id="openFeedFormBtn" style="width:auto; padding: 0.8rem 2rem;"
+          onclick="openStoryModal()">Share your story</button>
+      </div>
+
+      <!-- STORY MODAL -->
+      <div id="storyModalOverlay" class="modal-overlay" onclick="if(event.target === this) closeStoryModal()">
+        <div id="feedFormContainer" class="booking-card story-modal">
+          <div style="text-align:center; margin-bottom:1.5rem;">
+            <h3 style="font-family:var(--font-serif); font-size:1.8rem;">Share Your <em>Story</em></h3>
+            <p style="color:var(--brand-text-muted); font-size:0.9rem;">We love hearing about your stay!</p>
+          </div>
+
+          <!-- AVATAR PICKER -->
+          <div class="form-group" style="position: relative; text-align: center; margin-bottom: 1.5rem; display:flex; justify-content:center;">
+            <input type="hidden" id="feedAvatarUrl" value="">
+            <div id="feedAvatarPreview" onclick="document.getElementById('feedAvatarPopup').style.display = document.getElementById('feedAvatarPopup').style.display === 'none' ? 'block' : 'none'" style="width:80px; height:80px; border-radius:50%; background:var(--brand-surface); border:3px solid var(--brand-border); display:flex; align-items:center; justify-content:center; font-size:2.5rem; color:var(--brand-text-muted); overflow:hidden; cursor:pointer; position:relative; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+              👤
+              <div style="position:absolute; bottom:0; width:100%; height:28px; background:rgba(0,0,0,0.5); color:white; font-size:0.65rem; display:flex; align-items:center; justify-content:center; font-weight:600;">Edit</div>
+            </div>
+            
+            <div id="feedAvatarPopup" class="avatar-dropdown" style="display:none; position:absolute; top:90px; left:50%; transform:translateX(-50%); width:320px; background:white; border:1px solid var(--brand-border); border-radius:12px; padding:0.8rem; box-shadow:0 10px 25px rgba(0,0,0,0.15); z-index:100; text-align:left;">
+              <div style="font-size:0.75rem; font-weight:600; color:var(--brand-text-muted); margin-bottom:0.8rem; display:flex; justify-content:space-between; align-items:center;">
+                Select Avatar
+                <button type="button" class="btn btn-ghost btn-xs" onclick="document.getElementById('feedAvatarPopup').style.display='none'" style="padding:0.2rem 0.4rem; border:none; background:transparent; font-size:1rem;">✕</button>
+              </div>
+              <div class="avatar-grid custom-scroll" id="feedAvatarGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:0.4rem; overflow-y:auto; max-height:160px; padding-right:4px;">
+                <!-- Upload option -->
+                <div class="avatar-option avatar-upload-btn" onclick="document.getElementById('feedAvatarUpload').click()" title="Upload your photo">
+                  <span style="font-size:1.2rem;">📷</span>
+                </div>
+              </div>
+              <input type="file" id="feedAvatarUpload" accept="image/*" style="display:none;" onchange="handleAvatarUpload(this, 'feedAvatarPreview', 'feedAvatarUrl')">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="floating-group">
+              <input type="text" id="feedName" placeholder=" ">
+              <label>Name</label>
+            </div>
+            <div class="floating-group">
+              <input type="text" id="feedRef" placeholder=" ">
+              <label>Guest Ref No. (Optional)</label>
+            </div>
+          </div>
+          
+          <div class="floating-group">
+            <textarea id="feedCaption" rows="3" placeholder=" "></textarea>
+            <label>Message / Caption</label>
+          </div>
+          
+          <div class="form-group" style="margin-bottom:1.5rem;">
+            <label style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:0.5rem; color:var(--brand-text-muted);">UPLOAD PHOTO</label>
+            <input type="file" id="feedPhoto" accept="image/*,video/*" multiple style="width:100%; padding:0.8rem; border:1px dashed var(--brand-border); border-radius:12px; background:var(--brand-surface);">
+            <div style="font-size:0.75rem; color:var(--brand-text-muted); margin-top:0.4rem;">Select multiple photos and videos (Max total size: 50MB)</div>
+          </div>
+
+          <div style="display:flex; gap:1rem;">
+            <button class="btn-ghost" style="flex:1; padding:0.8rem;" onclick="closeStoryModal()">Cancel</button>
+            <button class="btn-reserve magnetic" id="feedSubmitBtn" style="flex:2; margin-top:0; padding:0.8rem;" onclick="submitFeedPost()">Submit Story</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:1.5rem; max-width:600px; margin:0 auto;" id="liveGuestFeed"></div>
+      <div id="feedPaginationControls" style="text-align:center; margin-top:2rem; display:none;">
+        <button id="btnShowMoreFeed" class="btn-ghost" style="padding:0.6rem 1.5rem; border:1px solid var(--brand-border); margin:0 0.5rem;">Show More</button>
+        <button id="btnShowLessFeed" class="btn-ghost" style="padding:0.6rem 1.5rem; border:1px solid var(--brand-border); margin:0 0.5rem; display:none;">Show Less</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATION & CONTACT -->
+  <section class="location-section" id="location">
+    <div class="container">
+      <div class="section-header" style="margin-bottom: 3rem;">
+        <span class="section-label">Get In Touch</span>
+        <h2 class="section-title">We're Here to <em>Help</em></h2>
+        <p class="section-sub">Questions? Special requests? Our team is always ready for you.</p>
+      </div>
+      <div class="contact-grid" id="contactGrid"></div>
+      <div id="guestMapBtn" style="display:none; margin-top: 3rem; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 1px solid var(--brand-border); position: relative;">
+        <iframe id="guestMapIframe"
+          src="about:blank"
+          width="100%" height="400" style="border:0; display:block;" allowfullscreen="" loading="lazy">
+        </iframe>
+      </div>
+      <div style="display:none; text-align:center; margin-top:1.5rem;">
+        <a id="guestMapLink" href="#" target="_blank" class="btn-ghost" style="display:inline-flex; align-items:center; gap:0.5rem; padding:0.7rem 1.5rem; text-decoration:none;">
+          📍 Open in Google Maps
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="modern-footer">
+    <div class="container">
+      <div class="footer-logo" id="footerLogo" data-sc="footer_brand">Your <span>Resort</span></div>
+      <ul class="footer-links">
+        <li><a href="#rooms" data-sc="footer_nav_1">Rooms</a></li>
+        <li><a href="#activities" data-sc="footer_nav_2">Activities</a></li>
+        <li><a href="#dining" data-sc="footer_nav_3">Places</a></li>
+        <li><a href="#guestFeed" data-sc="footer_nav_4">Stories</a></li>
+        <li><a href="#location" data-sc="footer_nav_5">Location</a></li>
+      </ul>
+      <p class="footer-copy" data-sc="footer_copy">© 2025 Your Resort. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="chat-widget">
+    <button class="chat-toggle" onclick="toggleGuestChat()">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+    </button>
+    <div class="chat-window" id="guestChatWindow">
+      <div class="chat-header">
+        <div>
+          <span id="chatSupportTitle" style="display:block;">Support</span>
+          <span id="chatStatus" style="font-size:0.65rem; opacity:0.8; font-weight:400;">⚡ Replies instantly (Bot)</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <button id="guestEndChatBtn" class="btn btn-sm" style="display:none; font-size:0.7rem; padding:0.3rem 0.6rem; background:rgba(255,255,255,0.2); color:white; border:1px solid rgba(255,255,255,0.3); border-radius:6px;" onclick="endGuestChat()">End Chat</button>
+          <button onclick="toggleGuestChat()">✕</button>
+        </div>
+      </div>
+      <div class="chat-body" id="guestChatBody"></div>
+      <div class="chat-input-area" id="guestChatInputArea">
+        <input type="text" id="guestChatInput" class="chat-input" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendGuestMsg()">
+        <button class="chat-send" onclick="sendGuestMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/abhc-db.js"></script>
+  <script src="js/guest-ui.js"></script>
+  <script src="js/guest-booking.js"></script>
+  <script src="js/guest-feed.js"></script>
+  <script src="js/guest-chat.js"></script>
+
+  <!-- LIGHTBOX MODAL -->
+  <div id="mediaLightbox" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.95); align-items:center; justify-content:center; flex-direction:column;">
+    <span onclick="closeLightbox()" style="position:absolute; top:20px; right:35px; color:#f1f1f1; font-size:40px; font-weight:bold; cursor:pointer;">&times;</span>
+    <div id="lightboxContent" style="width:90vw; height:75vh; display:flex; align-items:center; justify-content:center; background:#fff; border-radius:8px; overflow:hidden;"></div>
+    <div id="lightboxControls" style="margin-top:20px; display:flex; gap:1rem;">
+      <button onclick="prevLightboxMedia()" class="btn-ghost" style="color:white; border-color:rgba(255,255,255,0.3);">&larr; Prev</button>
+      <button onclick="nextLightboxMedia()" class="btn-ghost" style="color:white; border-color:rgba(255,255,255,0.3);">Next &rarr;</button>
+    </div>
+  </div>
+</body>
+</html>

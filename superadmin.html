@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Superadmin | Valk Horizon Ltd.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/superadmin.css">
+</head>
+<body>
+
+  <div id="login-view" class="login-container">
+    <div class="card login-card">
+      <img src="assets/ValkHorizon-Emblem.png" alt="Valk Horizon" class="login-logo">
+      <p class="login-subtitle">Enter your master credentials to continue</p>
+      
+      <form id="login-form">
+        <div class="form-group">
+          <label for="adminPassword">Superadmin Key</label>
+          <input type="password" id="adminPassword" placeholder="••••••••••••" required>
+        </div>
+        <button type="submit" class="btn-submit" id="authBtn">Authenticate</button>
+        <div id="login-error" class="error-msg">Incorrect credentials. Please try again.</div>
+      </form>
+    </div>
+  </div>
+
+  <div id="dashboard-view" style="display: none;">
+    <div class="container">
+      <div class="header">
+        <div class="brand">
+          <h1>Valk Horizon Ltd.</h1>
+        </div>
+        <button class="btn-logout" id="logoutBtn">Secure Sign Out</button>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <h2>Provision New Resort</h2>
+          <form id="new-resort-form">
+            <div class="form-group">
+              <label for="resortName">Resort Business Name *</label>
+              <input type="text" id="resortName" placeholder="e.g. Ocean Breeze Resort" required>
+            </div>
+            <div class="form-group">
+              <label for="domainName">Client Domain *</label>
+              <input type="text" id="domainName" placeholder="e.g. oceanbreeze.com" required>
+              <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block;">Omit https:// and www.</span>
+            </div>
+            
+            <h3 class="section-title">Owner Information (Optional)</h3>
+            
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="ownerName">Owner Name</label>
+                <input type="text" id="ownerName" placeholder="John Doe">
+              </div>
+              <div class="form-group">
+                <label for="ownerPhone">Contact Number</label>
+                <input type="text" id="ownerPhone" placeholder="+1 (555) 000-0000">
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="ownerEmail">Email Address</label>
+              <input type="email" id="ownerEmail" placeholder="owner@resort.com">
+            </div>
+            
+            <div class="form-group">
+              <label for="ownerAddress">Physical Address</label>
+              <textarea id="ownerAddress" rows="2" placeholder="123 Beach Ave, Seaside City"></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit" id="provisionBtn">Provision License</button>
+            <div id="provision-msg" style="margin-top: 1rem; font-size: 0.875rem; display: none; padding: 0.75rem; border-radius: 6px;"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="table-controls">
+            <h2>Active Licenses</h2>
+            <input type="text" id="searchInput" class="search-bar" placeholder="🔍 Search by License No. or Name..." onkeyup="filterTable()">
+          </div>
+          <div class="table-wrapper">
+            <table id="clients-table">
+              <thead>
+                <tr>
+                  <th>License No.</th>
+                  <th>Resort Name</th>
+                  <th>Provision Date</th>
+                  <th>Domain Alias</th>
+                  <th>Status</th>
+                  <th>Time Remaining</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="clients-body">
+                <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Loading clients...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Edit Resort Details</h2>
+        <button class="close-modal" onclick="closeModal()">&times;</button>
+      </div>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id">
+        <input type="hidden" id="edit-old-domain">
+        
+        <div class="form-group">
+          <label>Resort Name</label>
+          <input type="text" id="edit-name" required>
+        </div>
+        <div class="form-group">
+          <label>Domain Alias</label>
+          <input type="text" id="edit-domain" required>
+        </div>
+        
+        <h3 class="section-title">Owner Information</h3>
+        
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Owner Name</label>
+            <input type="text" id="edit-owner-name" placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label>Contact Number</label>
+            <input type="text" id="edit-owner-phone" placeholder="+1 (555) 000-0000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="edit-owner-email" placeholder="owner@resort.com">
+        </div>
+        <div class="form-group">
+          <label>Physical Address</label>
+          <textarea id="edit-owner-address" rows="2" placeholder="123 Beach Ave, Seaside City"></textarea>
+        </div>
+        
+        <button type="submit" class="btn-submit" id="saveEditBtn">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="billingModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Generate Payment Link</h2>
+        <button class="close-modal" onclick="closeBillingModal()">&times;</button>
+      </div>
+      <form id="billing-form">
+        <input type="hidden" id="billing-resort-id">
+        <div class="form-group">
+          <label>Resort</label>
+          <input type="text" id="billing-resort-name" readonly style="background: #f3f4f6;">
+        </div>
+        <div class="form-group">
+          <label>Billing Amount (PHP)</label>
+          <input type="number" id="billing-amount" value="2500" required>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="billing-desc" placeholder="Monthly License Fee - May 2026">
+        </div>
+        
+        <button type="submit" class="btn-submit" id="generateInvoiceBtn" style="background: #10b981;">Generate Xendit Link</button>
+        
+        <div id="invoice-result" style="margin-top: 1.5rem; display: none; padding: 1rem; background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px;">
+          <p style="font-size: 0.875rem; color: #065f46; margin-bottom: 0.5rem;">Invoice generated successfully!</p>
+          <a id="invoice-link" href="#" target="_blank" style="font-weight: 600; color: #059669; word-break: break-all;">Copy Link</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/superadmin.js"></script>
+</body>
+</html>

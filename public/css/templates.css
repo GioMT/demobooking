@@ -1,0 +1,192 @@
+/* 
+   templates.css — 5 Modern, Responsive Templates for Avellanos
+   Usage: Applied via [data-template="name"] on the document element.
+*/
+
+/* ============================================================
+   GLOBAL UTILITIES (Shared by all templates)
+   ============================================================ */
+:root {
+    --transition-slow: 0.8s cubic-bezier(0.77, 0, 0.18, 1);
+    --transition-mid: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    --transition-fast: 0.2s ease;
+}
+
+/* Base resets for templates */
+body:not(.admin-body)[data-template], [data-template] body:not(.admin-body) {
+    background-color: var(--brand-bg);
+    color: var(--brand-text);
+    transition: background-color var(--transition-mid), color var(--transition-mid);
+}
+
+/* ============================================================
+   TEMPLATE 1: VALKYRIE LUXE (Sophisticated, Royal, Serif)
+   ============================================================ */
+[data-template="valkyrie-luxe"] {
+    --font-serif: 'Cormorant Garamond', serif;
+    --font-sans: 'Montserrat', sans-serif;
+    --brand-primary: #1A3C34; /* Deep Forest Green */
+    --brand-accent: #C5A059;  /* Champagne Gold */
+    --brand-bg: #FDFCFB;
+    --brand-surface: #FFFFFF;
+    --brand-border: #E8E2D8;
+    --brand-text: #1A1A1A;
+    --brand-text-muted: #6B7280;
+}
+
+[data-template="valkyrie-luxe"] .hero {
+    background: var(--brand-surface); /* CMS provides the real background */
+}
+
+[data-template="valkyrie-luxe"] h1, 
+[data-template="valkyrie-luxe"] .section-title {
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+/* ============================================================
+   TEMPLATE 2: HORIZON MINIMAL (Tech, SaaS, Modern)
+   ============================================================ */
+[data-template="horizon-minimal"] {
+    --font-serif: 'Outfit', sans-serif;
+    --font-sans: 'Inter', sans-serif;
+    --brand-primary: #0EA5E9; /* Electric Blue */
+    --brand-accent: #2DD4BF;  /* Teal */
+    --brand-bg: #F8FAFC;
+    --brand-surface: rgba(255, 255, 255, 0.8);
+    --brand-border: rgba(226, 232, 240, 0.8);
+    --brand-text: #0F172A;
+    --brand-text-muted: #64748B;
+}
+
+[data-template="horizon-minimal"] .hero {
+    background: var(--brand-surface); /* CMS provides the real background */
+}
+
+[data-template="horizon-minimal"] .hero h1 {
+    color: var(--brand-text);
+    text-shadow: none;
+    font-weight: 800;
+}
+
+[data-template="horizon-minimal"] .card, 
+[data-template="horizon-minimal"] .booking-card {
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--brand-border);
+}
+
+/* ============================================================
+   TEMPLATE 3: TROPICAL DRIFT (Nature, Soft, Rounded)
+   ============================================================ */
+[data-template="tropical-drift"] {
+    --font-serif: 'Outfit', sans-serif;
+    --font-sans: 'Outfit', sans-serif;
+    --brand-primary: #2D6A4F; /* Lush Green */
+    --brand-accent: #FF9F1C;  /* Sunset Orange */
+    --brand-bg: #F0F4F1;
+    --brand-surface: #FFFFFF;
+    --brand-border: #D8E2DC;
+    --brand-text: #1B4332;
+    --brand-text-muted: #52796F;
+}
+
+[data-template="tropical-drift"] .hero {
+    background: var(--brand-surface); /* CMS provides the real background */
+}
+
+[data-template="tropical-drift"] .btn-book-now, 
+[data-template="tropical-drift"] .btn-hero-primary {
+    border-radius: 12px;
+}
+
+/* ============================================================
+   TEMPLATE 4: ESTATE MODERN (Structured, Bold, Urban)
+   ============================================================ */
+[data-template="estate-modern"] {
+    --font-serif: 'Playfair Display', serif;
+    --font-sans: 'Poppins', sans-serif;
+    --brand-primary: #000000;
+    --brand-accent: #E2E2E2;
+    --brand-bg: #FFFFFF;
+    --brand-surface: #F9F9F9;
+    --brand-border: #EEEEEE;
+    --brand-text: #111111;
+    --brand-text-muted: #777777;
+}
+
+[data-template="estate-modern"] h1 {
+    font-weight: 900;
+    font-style: normal;
+}
+
+[data-template="estate-modern"] .section-label {
+    letter-spacing: 0.4em;
+    color: #999;
+}
+
+/* ============================================================
+   TEMPLATE 5: MIDNIGHT OASIS (Premium Dark Mode)
+   ============================================================ */
+[data-template="midnight-oasis"] {
+    --font-serif: 'Cormorant Garamond', serif;
+    --font-sans: 'Inter', sans-serif;
+    --brand-primary: #6366F1; /* Indigo */
+    --brand-accent: #F472B6;  /* Pink */
+    --brand-bg: #09090B;
+    --brand-surface: #18181B;
+    --brand-border: #27272A;
+    --brand-text: #FAFAFA;
+    --brand-text-muted: #A1A1AA;
+}
+
+[data-template="midnight-oasis"] .hero {
+    background: var(--brand-surface); /* CMS provides the real background */
+}
+
+[data-template="midnight-oasis"] .card {
+    background: #18181B;
+}
+
+/* ============================================================
+   TEMPLATE OVERRIDES FOR GUEST UI
+   ============================================================ */
+
+/* Typography application */
+[data-template] h1, [data-template] h2, [data-template] h3, [data-template] .nav-logo {
+    font-family: var(--font-serif);
+}
+[data-template] body, [data-template] button, [data-template] input, [data-template] select, [data-template] textarea {
+    font-family: var(--font-sans);
+}
+
+/* Hero Content layout adjustments */
+[data-template] .hero-content {
+    animation: fadeInUp 1s ease-out;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Section label styling */
+[data-template] .section-label {
+    color: var(--brand-accent);
+}
+
+/* Button styling based on template */
+[data-template] .btn-book-now, 
+[data-template] .btn-hero-primary,
+[data-template] .btn-reserve {
+    background-color: var(--brand-accent);
+    color: var(--brand-accent-text, #FFF);
+    transition: all 0.3s ease;
+}
+
+[data-template] .btn-book-now:hover, 
+[data-template] .btn-hero-primary:hover,
+[data-template] .btn-reserve:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+}

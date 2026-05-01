@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login</title>
+  
+  <!-- Prevent Name Flash -->
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('abhc_theme');
+      if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+
+      const scRaw = localStorage.getItem('ABHC_siteContent');
+      if (scRaw) {
+        const parsed = JSON.parse(scRaw);
+        if (parsed && parsed.data && Array.isArray(parsed.data)) {
+          const bizItem = parsed.data.find(i => i.key === 'business_name');
+          if (bizItem && bizItem.value) {
+            document.title = bizItem.value + ' – Admin Login';
+          }
+        }
+      }
+    } catch (e) {}
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body { 
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      height: 100vh; 
+      margin: 0; 
+      font-family: 'Inter', sans-serif;
+    }
+    .login-card { 
+      background: white; 
+      padding: 3.5rem 3rem; 
+      border-radius: 24px; 
+      width: 100%; 
+      max-width: 420px; 
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3); 
+      text-align: center; 
+      position: relative; 
+      z-index: 10; 
+    }
+    .login-logo { 
+      font-family: 'Outfit', sans-serif; 
+      font-size: 2.2rem; 
+      font-weight: 600;
+      color: #0F172A; 
+      margin-bottom: 0.5rem; 
+      letter-spacing: -0.02em;
+    }
+    .login-logo span { color: var(--brand-accent, #FF7043); }
+    .btn-login { 
+      width: 100%; 
+      background: var(--brand-primary, #4EC6C0); 
+      color: white; 
+      border: none; 
+      padding: 1rem; 
+      border-radius: 12px; 
+      font-weight: 600; 
+      font-family: 'Inter', sans-serif; 
+      cursor: pointer; 
+      transition: all 0.3s; 
+      margin-top: 1.5rem; 
+      font-size: 1rem; 
+      box-shadow: 0 4px 12px rgba(78, 198, 192, 0.2);
+    }
+    .btn-login:hover { 
+      background: #3fb2ac; 
+      transform: translateY(-2px); 
+      box-shadow: 0 6px 20px rgba(78, 198, 192, 0.3);
+    }
+    #loginError { 
+      color: var(--danger); 
+      font-size: 0.85rem; 
+      margin-top: 1.2rem; 
+      display: none; 
+      background: #FEF2F2; 
+      padding: 0.8rem; 
+      border-radius: 8px; 
+      border: 1px solid #FCA5A5;
+    }
+    .form-group label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748B;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      border: 1.5px solid #E2E8F0;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 4px rgba(78, 198, 192, 0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-card">
+    <div class="login-logo" id="loginLogoText"><span>Secure Admin</span></div>
+    <script>
+      try {
+        const scRaw = localStorage.getItem('ABHC_siteContent');
+        if (scRaw) {
+          const parsed = JSON.parse(scRaw);
+          if (parsed && parsed.data && Array.isArray(parsed.data)) {
+            const bizItem = parsed.data.find(i => i.key === 'business_name');
+            if (bizItem && bizItem.value) {
+              const words = bizItem.value.split(' ');
+              const logoEl = document.getElementById('loginLogoText');
+              if (words.length > 1) {
+                const first = words.shift();
+                logoEl.innerHTML = `${first} <span>${words.join(' ')}</span>`;
+              } else {
+                logoEl.innerHTML = bizItem.value;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    </script>
+    <p style="color:#94A3B8;font-size:0.8rem;margin-bottom:2.5rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;">Management Console</p>
+
+    <form id="loginForm">
+      <div class="form-group" style="text-align:left; margin-bottom: 1.2rem;">
+        <label>Email Address</label>
+        <input type="email" id="email" required placeholder="name@resort.com">
+      </div>
+      <div class="form-group" style="text-align:left; margin-bottom: 0.5rem;">
+        <label>Password</label>
+        <input type="password" id="password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn-login" id="loginBtn">Sign In</button>
+      <div id="loginError"></div>
+    </form>
+    
+    <a href="index.html" style="display:block;margin-top:2rem;font-size:0.85rem;color:#64748B;text-decoration:none;font-weight:500;transition:color 0.2s;">← Back to Website</a>
+    <script>
+      document.querySelector('a').onmouseover = function() { this.style.color = '#0F172A'; };
+      document.querySelector('a').onmouseout = function() { this.style.color = '#64748B'; };
+    </script>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('loginBtn');
+      const errorDiv = document.getElementById('loginError');
+
+      btn.textContent = 'Authenticating...';
+      btn.style.opacity = '0.7';
+      btn.disabled = true;
+      errorDiv.style.display = 'none';
+
+      try {
+        const { error } = await window.supa.auth.signInWithPassword({ email, password });
+        if (error) {
+          errorDiv.textContent = error.message;
+          errorDiv.style.display = 'block';
+          btn.textContent = 'Sign In';
+          btn.style.opacity = '1';
+          btn.disabled = false;
+        } else {
+          window.location.href = 'admin.html';
+        }
+      } catch (err) {
+        errorDiv.textContent = 'A connection error occurred. Please try again.';
+        errorDiv.style.display = 'block';
+        btn.textContent = 'Sign In';
+        btn.style.opacity = '1';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

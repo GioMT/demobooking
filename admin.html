@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+
+  <!-- Prevent Name Flash & Theme Flash -->
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('abhc_theme');
+      if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+
+      const scRaw = localStorage.getItem('ABHC_siteContent');
+      if (scRaw) {
+        const parsed = JSON.parse(scRaw);
+        if (parsed && parsed.data && Array.isArray(parsed.data)) {
+          const bizItem = parsed.data.find(i => i.key === 'business_name');
+          if (bizItem && bizItem.value) {
+            document.title = bizItem.value + ' – Admin Panel';
+          }
+        }
+      }
+    } catch (e) {}
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bebas+Neue&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600&family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=Josefin+Sans:wght@300;400;500;600&family=Karla:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500;600&family=Nunito:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Poppins:wght@300;400;500&family=Prata&family=Quicksand:wght@300;400;500;600&family=Raleway:wght@300;400;500;600&family=Rubik:wght@300;400;500&family=Space+Grotesk:wght@300;400;500;600&family=Syne:wght@400;500;600;700&family=Work+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/guest.css">
+<link rel="stylesheet" href="css/templates.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/auth.js"></script>
+  <script>enforceAdminAuth();</script>
+</head>
+<body class="admin-body">
+
+<!-- HAMBURGER (mobile) -->
+<button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="mainSidebar">
+  <div class="sidebar-logo">
+    <div class="logo-main" id="sidebarLogoMain" data-sc="nav_brand"><span>Admin Panel</span></div>
+    <div class="logo-sub">Admin Panel</div>
+  </div>
+  <script>
+    try {
+      const scRaw = localStorage.getItem('ABHC_siteContent');
+      if (scRaw) {
+        const parsed = JSON.parse(scRaw);
+        if (parsed && parsed.data && Array.isArray(parsed.data)) {
+          const bizItem = parsed.data.find(i => i.key === 'business_name');
+          if (bizItem && bizItem.value) {
+            const words = bizItem.value.split(' ');
+            const logoEl = document.getElementById('sidebarLogoMain');
+            if (words.length > 1) {
+              const first = words.shift();
+              logoEl.innerHTML = `${first} <span>${words.join(' ')}</span>`;
+            } else {
+              logoEl.innerHTML = bizItem.value;
+            }
+          }
+        }
+      }
+    } catch (e) {}
+  </script>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">System</div>
+    <a class="nav-item" data-page="business" onclick="navTo('business')">
+      <span class="nav-icon">🏢</span>Business Information
+    </a>
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item active" data-page="dashboard" onclick="navTo('dashboard')">
+      <span class="nav-icon">📊</span>Revenue Dashboard
+    </a>
+    <div class="nav-section-label">Bookings</div>
+    <a class="nav-item" data-page="bookings" onclick="navTo('bookings')">
+      <span class="nav-icon">📅</span>Booking History
+    </a>
+    <a class="nav-item" data-page="calendar" onclick="navTo('calendar')">
+      <span class="nav-icon">🗓️</span>Availability Calendar
+    </a>
+
+    <div class="nav-section-label">Customer Service</div>
+    <a class="nav-item" data-page="chat" onclick="navTo('chat')"><span class="nav-icon">💬</span>Live Chat</a>
+    <a class="nav-item" data-page="directory" onclick="navTo('directory')"><span class="nav-icon">🗂️</span>Case Directory</a>
+
+    <div class="nav-section-label">Management</div>
+    
+    <a class="nav-item" data-page="rooms" onclick="navTo('rooms')">
+      <span class="nav-icon">🏠</span>Manage Rooms
+    </a>
+    <a class="nav-item" data-page="feed" onclick="navTo('feed')">
+      <span class="nav-icon">📸</span>Photo Feed
+    </a>
+    <a class="nav-item" data-page="staff" onclick="navTo('staff')">
+      <span class="nav-icon">👥</span>Staff Accounts
+    </a>
+    <a class="nav-item" data-page="repairs" onclick="navTo('repairs')">
+      <span class="nav-icon">🔧</span>Repair Costs
+    </a>
+    <a class="nav-item" data-page="guests" onclick="navTo('guests')">
+      <span class="nav-icon">🚩</span>Flagged Guests
+    </a>
+    <a class="nav-item" data-page="siteeditor" onclick="navTo('siteeditor')">
+      <span class="nav-icon">🎨</span>Site Editor
+    </a>
+    <a class="nav-item" data-page="logs" onclick="navTo('logs')">
+      <span class="nav-icon">📜</span>System Logs
+    </a>
+    <div class="nav-section-label">Export</div>
+    <a class="nav-item" data-page="export" onclick="navTo('export')">
+      <span class="nav-icon">📤</span>Export Data
+    </a>
+  </nav>
+  <div class="sidebar-footer" style="padding: 1rem; border-top: 1px solid var(--border-color, #eaeaea); position: relative;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.8rem;">
+      <div style="display: flex; align-items: center; gap: 0.8rem; flex: 1; min-width: 0;">
+        <img id="sidebarProfileAvatar" src="" alt="" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--sand); border: 2px solid var(--sand-mid); flex-shrink: 0; display: none; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" onclick="openSidebarAvatarPreview()">
+        <div id="sidebarProfileAvatarFallback" style="width: 36px; height: 36px; border-radius: 50%; background: var(--sand); border: 2px solid var(--sand-mid); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">👤</div>
+        <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+          <div id="sidebarProfileName" style="font-weight: 600; font-size: 0.85rem; color: var(--text-dark);">Staff</div>
+          <div id="sidebarProfileEmpId" style="font-size: 0.7rem; color: var(--text-muted); font-family: monospace;">---</div>
+        </div>
+      </div>
+      <button onclick="document.getElementById('sidebarProfilePopup').style.display = document.getElementById('sidebarProfilePopup').style.display === 'none' ? 'block' : 'none'" style="background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 0.2rem; display: flex; align-items: center; justify-content: center;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+      </button>
+    </div>
+
+    <div id="sidebarProfilePopup" style="display: none; position: absolute; bottom: calc(100% + 0.5rem); left: 1rem; right: 1rem; background: white; border: 1px solid var(--sand-mid); border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 0.5rem; z-index: 100;">
+      <a href="#" onclick="handleLogout(); return false;" style="display: block; padding: 0.6rem 0.8rem; color: var(--sunset); text-decoration: none; border-radius: 8px; font-weight: 500; transition: background 0.2s;" onmouseover="this.style.background='var(--sand)'" onmouseout="this.style.background='transparent'">🚪 Logout</a>
+      <a href="/index.html" style="display: block; padding: 0.6rem 0.8rem; color: var(--text-dark); text-decoration: none; border-radius: 8px; font-weight: 500; transition: background 0.2s; margin-top: 0.2rem;" onmouseover="this.style.background='var(--sand)'" onmouseout="this.style.background='transparent'">← Back to Guest Site</a>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Revenue Dashboard</div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" onclick="navTo('export')">📤 Export</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('bookingModal')">+ New Booking</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- BUSINESS INFORMATION PAGE -->
+    <div class="page" id="page-business">
+      <!-- Populated by admin.js -->
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid" id="dashStats"></div>
+      <div class="chart-row">
+        <div class="card">
+          <div class="card-title">📈 Monthly Revenue <span class="card-badge">Last 6 months</span></div>
+          <div class="bar-chart" id="revenueChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🏠 Bookings by Room</div>
+          <div class="donut-wrap" id="donutWrap"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">💰 Revenue Breakdown</div>
+        <div id="revBreakdown"></div>
+      </div>
+    </div>
+
+    <!-- BOOKINGS PAGE -->
+    <div class="page" id="page-bookings">
+      <div class="search-row">
+        <input class="search-input" type="text" placeholder="🔍 Search by guest, ref, room..." id="bookingSearch" oninput="renderBookingsTable()">
+        <select class="search-input" style="flex:0;min-width:140px;" id="statusFilter" onchange="renderBookingsTable()">
+          <option value="">All Statuses</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="pending">Pending</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <select class="search-input" style="flex:0;min-width:140px;" id="roomFilter" onchange="renderBookingsTable()">
+          <option value="">All Rooms</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:var(--text-muted);cursor:pointer;">
+          <input type="checkbox" id="flaggedOnly" onchange="renderBookingsTable()"> Flagged only
+        </label>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ref</th><th>Booked On</th><th>Guest</th><th>Room</th><th>Unit</th><th>Check-In</th><th>Check-Out</th>
+                <th>Stay</th><th>Total</th><th>Status</th><th>Booked By</th><th>Notes</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="bookingsPag"></div>
+      </div>
+    </div>
+
+    <!-- CALENDAR PAGE -->
+    <div class="page" id="page-calendar">
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="card-title">🗓️ Availability Overview</div>
+        <div id="adminCalWrap" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+
+
+    <!-- CUSTOMER SERVICE PAGE -->
+    <div class="page" id="page-chat">
+      <div class="chat-layout">
+        <div class="chat-sidebar">
+          <div class="chat-queue-header">🔴 Pending Cases</div>
+          <div id="queuePending"></div>
+          <div class="chat-queue-header" style="margin-top:1.5rem;">🟢 My Active Cases</div>
+          <div id="queueActive"></div>
+        </div>
+        <div class="chat-workspace card" style="padding:0; overflow:hidden; display:flex; flex-direction:column; background:white;">
+          <div id="workspaceEmpty" style="padding:4rem 2rem; text-align:center; color:var(--text-muted);">Select a case from the queue to start working.</div>
+          
+          <div id="workspaceContent" style="display:none; flex:1; flex-direction:column; min-height:0;">
+            <div style="display:flex; border-bottom:1px solid var(--sand-mid); background:var(--sand);">
+              <div class="cs-tab active" onclick="switchCsTab('chat')">Chat</div>
+              <div class="cs-tab" onclick="switchCsTab('info')">Case Info</div>
+              <div class="cs-tab" onclick="switchCsTab('notes')">Internal Notes</div>
+              <div class="cs-tab" onclick="switchCsTab('logs')">Activity Logs</div>
+            </div>
+            
+            <div id="csTab-chat" class="cs-pane" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+              <div class="chat-body" id="adminChatBody" style="flex:1; min-height:0;"></div>
+              <div class="chat-input-area" id="adminInputArea">
+                <input type="text" id="adminChatInput" class="chat-input" placeholder="Type reply...">
+                <button class="btn btn-primary" onclick="sendAdminMsg()">Send</button>
+              </div>
+            </div>
+            
+            <div id="csTab-info" class="cs-pane" style="display:none; padding:1.5rem;"></div>
+            
+            <div id="csTab-notes" class="cs-pane" style="display:none; padding:1.5rem;"></div>
+            
+            <div id="csTab-logs" class="cs-pane" style="display:none; padding:1.5rem;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-directory">
+      <div class="card" style="padding:0; overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Case ID</th><th>Guest Name</th><th>Status</th><th>Owner</th><th>Created At</th><th>Action</th></tr></thead>
+          <tbody id="directoryTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ROOMS PAGE -->
+    <div class="page" id="page-rooms">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+        <button class="btn btn-primary" onclick="openRoomModal()">+ Add Room</button>
+      </div>
+      <div id="roomsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem;"></div>
+    </div>
+
+    <!-- FEED PAGE -->
+    <div class="page" id="page-feed">
+      <div class="card">
+        <div class="card-title">📸 Review Guest Photos</div>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.5rem;">Approve photos to show them live on the guest website.</p>
+        <div id="adminFeedGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.5rem;"></div>
+      </div>
+    </div>
+
+    <!-- STAFFING PAGE -->
+    <div class="page" id="page-staff">
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:flex-start;">
+        <div class="card" style="flex:1;min-width:300px;">
+          <div class="card-title">👥 Add Employee Account</div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.5rem;">Only the Master Admin can create new staff credentials.</p>
+          <div class="form-row">
+            <div class="form-group"><label>First Name</label><input type="text" id="empFName" placeholder="Juan"></div>
+            <div class="form-group"><label>Last Name</label><input type="text" id="empLName" placeholder="Dela Cruz"></div>
+          </div>
+          <div class="form-group"><label>Phone Number</label><input type="tel" id="empPhone" placeholder="+63 912 345 6789"></div>
+          <div class="form-group"><label>Employee Email</label><input type="email" id="empEmail" placeholder="juan@example.com"></div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="empRole">
+              <option value="staff">Staff</option>
+              <option value="master">Admin</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Temporary Password</label><input type="password" id="empPass" placeholder="At least 6 characters"></div>
+
+          <!-- AVATAR PICKER -->
+          <div class="form-group" style="position: relative; text-align: center; margin-bottom: 1.5rem; display:flex; justify-content:center;">
+            <input type="hidden" id="empAvatarUrl" value="">
+            <div id="empAvatarPreview" onclick="document.getElementById('empAvatarPopup').style.display = document.getElementById('empAvatarPopup').style.display === 'none' ? 'block' : 'none'" style="width:72px; height:72px; border-radius:50%; background:var(--sand); border:3px solid var(--sand-mid); display:flex; align-items:center; justify-content:center; font-size:2rem; color:var(--text-muted); overflow:hidden; cursor:pointer; position:relative; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+              👤
+              <div style="position:absolute; bottom:0; width:100%; height:24px; background:rgba(0,0,0,0.5); color:white; font-size:0.6rem; display:flex; align-items:center; justify-content:center; font-weight:600;">Edit</div>
+            </div>
+            
+            <div id="empAvatarPopup" class="avatar-dropdown" style="display:none; position:absolute; top:80px; left:50%; transform:translateX(-50%); width:320px; background:white; border:1px solid var(--sand-mid); border-radius:12px; padding:0.8rem; box-shadow:0 10px 25px rgba(0,0,0,0.15); z-index:100; text-align:left;">
+              <div style="font-size:0.75rem; font-weight:600; color:var(--text-muted); margin-bottom:0.8rem; display:flex; justify-content:space-between; align-items:center;">
+                Select Avatar
+                <button type="button" class="btn btn-ghost btn-xs" onclick="document.getElementById('empAvatarPopup').style.display='none'" style="padding:0.2rem 0.4rem; border:none; background:transparent; font-size:1rem;">✕</button>
+              </div>
+              <div class="avatar-grid custom-scroll" id="empAvatarGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:0.4rem; overflow-y:auto; max-height:160px; padding-right:4px;">
+                <div class="avatar-option avatar-upload-btn" onclick="document.getElementById('empAvatarUpload').click()" title="Upload photo">
+                  <span style="font-size:1rem;">📷</span>
+                </div>
+              </div>
+              <input type="file" id="empAvatarUpload" accept="image/*" style="display:none;" onchange="handleAvatarUpload(this, 'empAvatarPreview', 'empAvatarUrl')">
+            </div>
+          </div>
+
+          <button class="btn btn-success" id="btnCreateEmp" onclick="createEmployee()" style="width: 100%; margin-top: 0.5rem;">+ Create Account</button>
+          <div id="empMsg" style="margin-top: 1rem; font-size: 0.85rem; text-align: center; font-weight: 500;"></div>
+        </div>
+        
+        <div class="card" style="flex:2;min-width:400px;">
+          <div class="card-title">👨‍💼 Employee List</div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.5rem;">Manage active staff accounts.</p>
+          <div style="margin-bottom: 1rem;">
+            <input type="text" id="staffSearch" class="search-input" placeholder="Search by ID, name, email, or phone..." oninput="filterStaffList()" style="width: 100%; max-width: 400px;">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Employee ID</th><th>First Name</th><th>Last Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="empTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPAIRS PAGE -->
+    <div class="page" id="page-repairs">
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="card-title">🔧 Log Repair Cost</div>
+        <div class="form-row">
+          <div class="form-group"><label>Booking / Reference</label><input type="text" id="repairRef" placeholder="ABHC-XXXXXX or booking ref"></div>
+          <div class="form-group"><label>Description</label><input type="text" id="repairDesc" placeholder="Broken window, stained mattress..."></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Amount (₱)</label><input type="number" id="repairAmt" placeholder="0" min="0"></div>
+          <div class="form-group"><label>Date</label><input type="date" id="repairDate"></div>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="repairCat" onchange="document.getElementById('repairOtherGroup').style.display = this.value === 'Other' ? 'block' : 'none'">
+            <option>Furniture Damage</option>
+            <option>Appliance Repair</option>
+            <option>Plumbing</option>
+            <option>Electrical</option>
+            <option>Cleaning / Pest Control</option>
+            <option>Structural</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group" id="repairOtherGroup" style="display:none;">
+          <label>Specify Other Category</label>
+          <input type="text" id="repairOtherText" placeholder="Please specify...">
+        </div>
+        <button class="btn btn-sunset" onclick="addRepair()">+ Log Repair Cost</button>
+      </div>
+      <div class="card">
+        <div class="card-title">🛠 All Repair Costs <span class="card-badge" id="totalRepairBadge">₱0</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Ref</th><th>Category</th><th>Description</th><th>Amount</th><th>Action</th></tr></thead>
+            <tbody id="repairsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLAGGED GUESTS PAGE -->
+    <div class="page" id="page-guests">
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="card-title">🚩 Flag a Guest</div>
+        <div class="form-row">
+          <div class="form-group"><label>Guest Name</label><input type="text" id="flagName" placeholder="Full name"></div>
+          <div class="form-group"><label>Email</label><input type="email" id="flagEmail" placeholder="guest@email.com"></div>
+        </div>
+        <div class="form-group"><label>Reason / Notes</label><textarea id="flagReason" rows="2" placeholder="Describe the incident..."></textarea></div>
+        <div class="form-group">
+          <label>Severity</label>
+          <select id="flagSeverity">
+            <option value="low">⚠️ Low — Minor damage or violation</option>
+            <option value="medium">🟠 Medium — Significant property damage</option>
+            <option value="high">🔴 High — Severe damage / safety concern</option>
+          </select>
+        </div>
+        <button class="btn btn-danger" onclick="addFlaggedGuest()">🚩 Flag This Guest</button>
+      </div>
+      <div class="card">
+        <div class="card-title">🚩 Flagged Guest Registry <span class="card-badge" id="flagCountBadge">0</span></div>
+        <div class="search-row"><input class="search-input" type="text" placeholder="🔍 Search flagged guests..." id="flagSearch" oninput="renderFlaggedTable()"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Guest Name</th><th>Email</th><th>Severity</th><th>Reason</th><th>Flagged On</th><th>Action</th></tr></thead>
+            <tbody id="flagsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SYSTEM LOGS PAGE -->
+    <div class="page" id="page-logs">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+        <h2 style="font-size: 1.5rem; font-weight: 600;">System Logs</h2>
+        <button class="btn btn-ghost btn-sm" onclick="renderLogsTab()">🔄 Refresh</button>
+      </div>
+      
+      <div class="card" style="padding: 0; overflow-x: auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 200px;">Date & Time (PST)</th>
+              <th style="width: 100px;">Source</th>
+              <th>Action Details</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody">
+            </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EXPORT PAGE -->
+    <div class="page" id="page-export">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem;">
+        <div class="card">
+          <div class="card-title">📋 Bookings Export</div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1.2rem;line-height:1.6;">Export all booking records including guest info, dates, revenue, and notes.</p>
+          <div class="form-group"><label>Date Range</label>
+            <select id="exportDateRange" class="search-input">
+              <option value="all">All Time</option>
+              <option value="month">This Month</option>
+              <option value="quarter">This Quarter</option>
+              <option value="year">This Year</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Status Filter</label>
+            <select id="exportStatus" class="search-input">
+              <option value="">All Statuses</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="exportCSV('bookings')">⬇ CSV</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">💰 Revenue Report</div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1.2rem;line-height:1.6;">Export revenue summary with repair cost deductions, taxes, and net income.</p>
+          <button class="btn btn-success" onclick="exportCSV('revenue')">⬇ Revenue CSV</button>
+        </div>
+        <div class="card">
+          <div class="card-title">🔧 Repair Costs Export</div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1.2rem;line-height:1.6;">Export all logged repair and maintenance costs.</p>
+          <button class="btn btn-sunset" onclick="exportCSV('repairs')">⬇ Repairs CSV</button>
+        </div>
+        <div class="card">
+          <div class="card-title">🚩 Flagged Guests Export</div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1.2rem;line-height:1.6;">Export the flagged guest registry for offline review.</p>
+          <button class="btn btn-danger" onclick="exportCSV('flags')">⬇ Flags CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SITE EDITOR PAGE -->
+    <div class="page" id="page-siteeditor">
+      <!-- STICKY ACTION BAR -->
+      <div class="se-sticky-bar">
+        <div class="se-sticky-inner">
+          <div>
+            <h2 style="font-size:1.1rem; font-weight:600; margin:0;">🎨 Site Editor</h2>
+            <p style="font-size:0.75rem; color:var(--text-muted); margin:0;">Previewing Live Content</p>
+          </div>
+          <div style="display:flex; gap:0.6rem;">
+            <button class="btn btn-ghost btn-sm" onclick="loadSiteEditor()" style="color: var(--text-dark) !important; border-color: var(--text-muted) !important; background: white !important;">🔄 Discard Changes</button>
+            <button class="btn btn-primary btn-sm" id="siteEditorSaveBtn" onclick="saveSiteEditorContent()">💾 Save All Changes</button>
+          </div>
+        </div>
+      </div>
+      
+      <p style="font-size:0.82rem; color:var(--text-muted); margin:0 0 1.5rem;">Click any highlighted text to edit. Changes save directly to the live guest page.</p>
+
+      <div id="siteEditorContainer" class="se-preview-wrap">
+        <div style="text-align:center; padding:3rem; color:var(--text-muted);">Loading site preview...</div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- NEW / EDIT BOOKING MODAL -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal">
+    <div class="modal-title" id="bookingModalTitle">New Booking</div>
+    <input type="hidden" id="editBookingId">
+    
+    <!-- Stay Type -->
+    <div class="form-group">
+      <label>Stay Type</label>
+      <div class="stay-type-toggle">
+        <button type="button" class="stay-type-btn active" id="stayBtn12" onclick="setStayType('12hr')">🌙 12-Hour Stay</button>
+        <button type="button" class="stay-type-btn"        id="stayBtn24" onclick="setStayType('24hr')">☀️ 24-Hour Stay</button>
+      </div>
+    </div>
+
+    <!-- Check-In / Check-Out (unified datetime) -->
+    <div id="stayFieldsUnified">
+      <div class="form-row">
+        <div class="form-group"><label>Check-In Date & Time</label><input type="datetime-local" id="bCheckInDT" onchange="autoCalcCheckout(); renderUnitDropdown(); calcBTotal()"></div>
+        <div class="form-group"><label>Check-Out Date & Time</label><input type="datetime-local" id="bCheckOutDT" onchange="renderUnitDropdown(); calcBTotal()"></div>
+      </div>
+    </div>
+
+    <div class="form-group"><label>Room</label><select id="bRoom" onchange="renderUnitDropdown()"></select></div>
+    <div id="bUnitContainer" style="margin-bottom:1rem; display:none;"></div>
+
+    <div class="form-row">
+      <div class="form-group"><label>Guest First Name</label><input type="text"  id="bFname" placeholder="First name"></div>
+      <div class="form-group"><label>Guest Last Name</label> <input type="text"  id="bLname" placeholder="Last name"></div>
+    </div>
+    
+    <div class="form-row">
+      <div class="form-group"><label>Email</label><input type="email" id="bEmail" placeholder="guest@email.com"></div>
+      <div class="form-group"><label>Phone</label><input type="tel"   id="bPhone" placeholder="+63 912 345 6789"></div>
+    </div>
+    <div class="form-group"><label>Status</label>
+      <select id="bStatus">
+        <option value="confirmed">Confirmed</option>
+        <option value="pending">Pending</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Special Requests</label><textarea id="bReq" rows="2"></textarea></div>
+    <div class="form-group"><label>Admin Notes</label><textarea id="bNotes" rows="2" placeholder="Internal notes..."></textarea></div>
+    <div style="background:var(--sand);border-radius:10px;padding:0.9rem;font-size:0.84rem;" id="bTotalPreview"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="cancelBookingBtn" onclick="doCancelBooking()" style="display:none; margin-right:auto;">Cancel Booking</button>
+      <button class="btn btn-ghost"   onclick="closeModal('bookingModal')">Close</button>
+      <button class="btn btn-primary" onclick="saveBooking()">Save Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL/DELETE AUTH MODAL -->
+<div class="modal-overlay" id="cancelAuthModal">
+  <div class="modal">
+    <div class="modal-title" id="cancelAuthTitle">Authenticate Action</div>
+    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.5rem;" id="cancelAuthDesc">Please confirm this action.</p>
+    
+    <!-- Booking reason (dropdown) — shown for cancel/delete booking -->
+    <div class="form-group" id="cancelReasonDropdownGroup">
+      <label>Reason</label>
+      <select id="cancelReasonSelect" onchange="document.getElementById('cancelReasonText').style.display = this.value === 'Other' ? 'block' : 'none'">
+        <option value="Guest requested cancellation">Guest requested cancellation</option>
+        <option value="Duplicate booking">Duplicate booking</option>
+        <option value="Demo booking">Demo booking</option>
+        <option value="Other">Other (Type manually)</option>
+      </select>
+      <input type="text" id="cancelReasonText" placeholder="Type reason here..." style="display:none; margin-top: 0.5rem;">
+    </div>
+    
+    <!-- Generic reason (text box) — shown for room deletion etc. -->
+    <div class="form-group" id="cancelReasonFreeTextGroup" style="display:none;">
+      <label>Reason for Deletion</label>
+      <input type="text" id="cancelReasonFreeText" placeholder="e.g. Room no longer in use">
+    </div>
+    
+    <div class="form-group" style="margin-top: 1rem;" id="cancelAuthPasswordGroup">
+      <label>Your Staff Password</label>
+      <input type="password" id="cancelAuthPassword" placeholder="Enter your password to authorize">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('cancelAuthModal')">Close</button>
+      <button class="btn btn-danger" id="cancelAuthSubmitBtn">Confirm Action</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROOM MODAL -->
+<div class="modal-overlay" id="roomModal">
+  <div class="modal">
+    <div class="modal-title" id="roomModalTitle">Add Room</div>
+    <input type="hidden" id="editRoomId">
+    <div class="form-row">
+      <div class="form-group"><label>Room Name</label>       <input type="text"   id="rName"  placeholder="Garden Hut Cottage"></div>
+      <div class="form-group"><label>Room ID / Slug</label>  <input type="text"   id="rId"    placeholder="cottage"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>12-Hour Price (₱)</label><input type="number" id="rPrice12h" min="0"></div>
+      <div class="form-group"><label>24-Hour Price (₱)</label><input type="number" id="rPrice24h" min="0" oninput="document.getElementById('rPrice12h').value = Math.round(this.value * 0.6)"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Capacity</label><input type="text" id="rCap" placeholder="2 Adults 1 Child"></div>
+      
+      <div class="form-group">
+        <label>Unit Identifiers (Comma separated)</label>
+        <input type="text" id="rUnitIds" placeholder="e.g. A1, A2, A3">
+      </div>
+      
+    </div>
+    <div class="form-group">
+      <label>Room Photo</label>
+      <div class="img-upload-area" id="imgUploadArea" onclick="document.getElementById('rImgFile').click()">
+        <div class="img-upload-placeholder" id="imgUploadPlaceholder">
+          <span style="font-size:2rem;">📷</span>
+          <span>Click to upload room photo</span>
+          <span style="font-size:0.72rem;color:var(--text-muted);">JPG, PNG, WEBP · Max 5MB</span>
+        </div>
+        <img id="imgPreview" class="img-preview" src="" alt="Room preview" style="display:none;">
+      </div>
+      <input type="file" id="rImgFile" accept="image/*" style="display:none;" onchange="handleImgUpload(this)">
+      <input type="hidden" id="rImgUrl">
+      <div style="display:flex;gap:0.5rem;margin-top:0.5rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost btn-xs" onclick="document.getElementById('rImgFile').click()">📁 Browse</button>
+        <button type="button" class="btn btn-ghost btn-xs" id="clearImgBtn" onclick="clearRoomImage()" style="display:none;">✕ Remove</button>
+      </div>
+    </div>
+    <div class="form-group"><label>Badge Text</label><input type="text" id="rBadge" placeholder="Garden View"></div>
+    <div class="form-group"><label>Amenities (comma separated)</label>
+      <input type="text" id="rAmenities" placeholder="Garden View, Private Deck, AC + Fan">
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:0.7rem;">
+      <input type="checkbox" id="rActive" checked style="width:auto;">
+      <label for="rActive" style="text-transform:none;font-size:0.88rem;margin:0;cursor:pointer;">Active (visible on booking page)</label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost"   onclick="closeModal('roomModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRoom()">Save Room</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING DETAIL MODAL -->
+<div class="modal-overlay" id="bookingDetailModal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-title">Booking Details</div>
+    <div id="bookingDetailContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost"   onclick="closeModal('bookingDetailModal')">Close</button>
+      <button class="btn btn-primary" id="editFromDetailBtn">Edit Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF AUTH MODAL -->
+<div class="modal-overlay" id="staffAuthModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-title">Master Admin Authentication</div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem;">Please enter your password to access Staff Accounts.</p>
+    <div class="form-group">
+      <label>Master Admin Password</label>
+      <input type="password" id="staffAuthPass" placeholder="Enter password..." onkeypress="if(event.key==='Enter') authenticateStaffTab()">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('staffAuthModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="authenticateStaffTab()">Verify & Access</button>
+    </div>
+  </div>
+</div>
+
+<!-- BIZ AUTH MODAL -->
+<div class="modal-overlay" id="bizAuthModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-title">Master Admin Authentication</div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem;">Please enter your password to edit the Business Profile.</p>
+    <div class="form-group">
+      <label>Master Admin Password</label>
+      <input type="password" id="bizAuthPass" placeholder="Enter password..." onkeypress="if(event.key==='Enter') authenticateBizProfile()">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('bizAuthModal')">Cancel</button>
+      <button class="btn btn-primary" id="bizAuthBtn" onclick="authenticateBizProfile()">Verify & Edit</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF EDIT MODAL -->
+<div class="modal-overlay" id="staffEditModal">
+  <div class="modal" style="max-width:450px;">
+    <div class="modal-title">Edit Employee Account</div>
+    <input type="hidden" id="editStaffId">
+    
+    <div class="form-group" style="position: relative; text-align: center; margin-bottom: 1.5rem; display:flex; justify-content:center;">
+      <input type="hidden" id="editStaffAvatarUrl">
+      <div id="editStaffAvatarPreview" onclick="document.getElementById('editStaffAvatarPopup').style.display = document.getElementById('editStaffAvatarPopup').style.display === 'none' ? 'block' : 'none'" style="width:72px; height:72px; border-radius:50%; background:var(--sand); border:3px solid var(--sand-mid); display:flex; align-items:center; justify-content:center; font-size:2rem; color:var(--text-muted); overflow:hidden; cursor:pointer; position:relative; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        👤
+        <div style="position:absolute; bottom:0; width:100%; height:24px; background:rgba(0,0,0,0.5); color:white; font-size:0.6rem; display:flex; align-items:center; justify-content:center; font-weight:600;">Edit</div>
+      </div>
+      <div id="editStaffAvatarPopup" class="avatar-dropdown" style="display:none; position:absolute; top:80px; left:50%; transform:translateX(-50%); width:320px; background:white; border:1px solid var(--sand-mid); border-radius:12px; padding:0.8rem; box-shadow:0 10px 25px rgba(0,0,0,0.15); z-index:100; text-align:left;">
+        <div style="font-size:0.75rem; font-weight:600; color:var(--text-muted); margin-bottom:0.8rem; display:flex; justify-content:space-between; align-items:center;">
+          Select Avatar
+          <button type="button" class="btn btn-ghost btn-xs" onclick="document.getElementById('editStaffAvatarPopup').style.display='none'" style="padding:0.2rem 0.4rem;">✕</button>
+        </div>
+        <div class="avatar-grid custom-scroll" id="editStaffAvatarGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:0.4rem; overflow-y:auto; max-height:160px; padding-right:4px;">
+          <div class="avatar-option avatar-upload-btn" onclick="document.getElementById('editStaffAvatarUpload').click()" title="Upload photo">
+            <span>📷</span>
+          </div>
+          <!-- Populated by JS -->
+        </div>
+        <input type="file" id="editStaffAvatarUpload" accept="image/jpeg, image/png, image/webp" style="display:none" onchange="handleAvatarUpload(this, 'editStaffAvatarPreview', 'editStaffAvatarUrl')">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" id="editStaffFName"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="editStaffLName"></div>
+    </div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" id="editStaffPhone"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="editStaffEmail"></div>
+    <div class="form-group">
+      <label>Status</label>
+      <select id="editStaffStatus">
+        <option value="Probation">Probation</option>
+        <option value="Regular">Regular</option>
+        <option value="Terminated">Terminated</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Employee ID (Read-only)</label><input type="text" id="editStaffEmpId" readonly style="background:var(--sand); cursor:not-allowed;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('staffEditModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStaffEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAY AVAILABILITY MODAL -->
+<div class="modal-overlay" id="dayAvailabilityModal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-title" id="dayAvailTitle">Availability Details</div>
+    <div id="dayAvailContent" style="max-height: 500px; overflow-y: auto;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('dayAvailabilityModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- GENERIC CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:400px; text-align:center;">
+    <div id="confirmIcon" style="font-size:3rem; margin-bottom:1rem;">⚠️</div>
+    <div class="modal-title" id="confirmTitle">Are you sure?</div>
+    <p id="confirmMessage" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.5rem; line-height:1.6;">This action cannot be undone.</p>
+    <div class="modal-actions" style="justify-content:center; gap:1rem;">
+      <button class="btn btn-ghost" id="confirmCancelBtn" style="min-width:100px;">Cancel</button>
+      <button class="btn btn-danger" id="confirmOkBtn" style="min-width:100px;">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- AVATAR PREVIEW MODAL -->
+<div class="modal-overlay" id="sidebarAvatarPreviewModal" onclick="if(event.target === this) closeModal('sidebarAvatarPreviewModal')">
+  <div class="modal" style="max-width:400px; text-align:center; background: transparent; box-shadow: none; padding: 0;">
+    <button class="btn btn-ghost btn-xs" style="position: absolute; top: -30px; right: -30px; color: white; background: rgba(0,0,0,0.5); border-radius: 50%; width: 30px; height: 30px; padding: 0; font-size: 1.2rem;" onclick="closeModal('sidebarAvatarPreviewModal')">✕</button>
+    <img id="sidebarAvatarPreviewImage" src="" style="width: 250px; height: 250px; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin: 0 auto; display: block;">
+  </div>
+</div>
+
+<script src="js/abhc-db.js"></script>
+<script src="js/admin-core.js"></script>
+<script src="js/admin-bookings.js"></script>
+<script src="js/admin-rooms.js"></script>
+<script src="js/admin-feed.js"></script>
+<script src="js/admin-staff.js"></script>
+<script src="js/admin-support.js"></script>
+<script src="js/admin-site-editor.js"></script>
+</body>
+</html>

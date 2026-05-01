@@ -1,0 +1,95 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+    Access-Control-Allow-Headers = "Content-Type"
+
+# Redirect all API calls from /api/* → netlify functions
+[[redirects]]
+  from = "/api/bookings"
+  to = "/.netlify/functions/bookings"
+  status = 200
+
+[[redirects]]
+  from = "/api/bookings/*"
+  to = "/.netlify/functions/bookings"
+  status = 200
+
+[[redirects]]
+  from = "/api/rooms"
+  to = "/.netlify/functions/rooms"
+  status = 200
+
+[[redirects]]
+  from = "/api/rooms/*"
+  to = "/.netlify/functions/rooms"
+  status = 200
+
+[[redirects]]
+  from = "/api/repairs"
+  to = "/.netlify/functions/repairs"
+  status = 200
+
+[[redirects]]
+  from = "/api/repairs/*"
+  to = "/.netlify/functions/repairs"
+  status = 200
+
+[[redirects]]
+  from = "/api/flagged-guests"
+  to = "/.netlify/functions/flagged-guests"
+  status = 200
+
+[[redirects]]
+  from = "/api/flagged-guests/*"
+  to = "/.netlify/functions/flagged-guests"
+  status = 200
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/guest-feed"
+  to = "/.netlify/functions/guest-feed"
+  status = 200
+
+[[redirects]]
+  from = "/api/guest-feed/*"
+  to = "/.netlify/functions/guest-feed"
+  status = 200
+
+[[redirects]]
+  from = "/api/add-employee"
+  to = "/.netlify/functions/add-employee"
+  status = 200
+
+  [[redirects]]
+  from = "/api/support"
+  to = "/.netlify/functions/support"
+  status = 200
+
+[[redirects]]
+  from = "/api/site-content"
+  to = "/.netlify/functions/site-content"
+  status = 200
+
+[[redirects]]
+  from = "/api/site-content/*"
+  to = "/.netlify/functions/site-content"
+  status = 200
+ 
+[[redirects]]
+  from = "/api/get-employees"
+  to = "/.netlify/functions/get-employees"
+  status = 200
+
+[[redirects]]
+  from = "/api/update-employee"
+  to = "/.netlify/functions/update-employee"
+  status = 200
